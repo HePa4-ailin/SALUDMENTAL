@@ -1,4 +1,39 @@
-const datosEmociones = {
+/**
+ * @author David Lorenzo Vazquez
+ * @author Ozem Ezbai Juarez Perez
+ * @author Ailin Alejandra Hernandez Pacheco
+ * @author Alexander Pablo Sanches
+ * @fileoverview Módulo de gestión de bienestar emocional.
+ * Controla la selección de estados de ánimo en la interfaz y renderiza
+ * dinámicamente tarjetas con recomendaciones y enlaces de apoyo.
+ *
+ * @version 1.1.0
+ * @author Equipo de Desarrollo
+ */
+
+/**
+ * Representa un consejo individual asociado a una emoción.
+ * @typedef {Object} Consejo
+ * @property {string} titulo: Encabezado numerado de la recomendación.
+ * @property {string} texto: Descripción detallada de la acción sugerida.
+ * @property {string} url: Enlace externo a una fuente de apoyo.
+ */
+
+/**
+ * Representa la categoría completa de una emoción y sus recomendaciones.
+ * @typedef {Object} CategoriaEmocion
+ * @property {string} titulo: Título principal que se mostrará en la vista.
+ * @property {Consejo[]} consejos: Lista de consejos prácticos.
+ */
+
+/**
+ * Diccionario estático que mapea cada clave de emoción con su título
+ * y lista de recomendaciones correspondientes.
+ *
+ * @constant {Object.<string, CategoriaEmocion>}
+ */
+
+const DATOS_EMOCIONES = {
     enojado: {
         titulo: "Consejos para calmar el enojo",
         consejos: [
@@ -361,6 +396,87 @@ const datosEmociones = {
     }
 };
 
+/**
+ * Crea el elemento DOM correspondiente a una tarjeta de consejo individual.
+ * Se utilizan nodos DOM nativos y `textContent` para prevenir inyección XSS.
+ *
+ * @param {Consejo} consejo - Objeto con los datos del consejo a renderizar.
+ * @returns {HTMLDivElement} Contenedor HTML de la tarjeta de consejo.
+ */
+
+function crearTarjetaConsejo(consejo) {
+    const rectangulo = document.createElement("div");
+    rectangulo.className = "rectangulo-consejo";
+
+    const contenedorTexto = document.createElement("div");
+    contenedorTexto.className = "rectangulo-texto";
+
+    const encabezado = document.createElement("h3");
+    encabezado.textContent = consejo.titulo;
+
+    const parrafo = document.createElement("p");
+    parrafo.textContent = consejo.texto;
+
+    const enlace = document.createElement("a");
+    enlace.href = consejo.url;
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
+    enlace.className = "link-saber-mas";
+    enlace.textContent = "Saber más →";
+
+    contenedorTexto.append(encabezado, parrafo);
+    rectangulo.append(contenedorTexto, enlace);
+
+    return rectangulo;
+}
+
+/**
+ * Muestra en la interfaz los consejos asociados a la categoría seleccionada.
+ *
+ * @param {CategoriaEmocion} info: Datos de la emoción seleccionada.
+ * @param {Object} elementosDOM: Referencias a los contenedores de la interfaz.
+ * @param {HTMLElement} elementosDOM.infoInicial: Pantalla de bienvenida.
+ * @param {HTMLElement} elementosDOM.resultadosEmocion: Contenedor de resultados.
+ * @param {HTMLElement} elementosDOM.tituloEmocion: Encabezado de la sección.
+ * @param {HTMLElement} elementosDOM.listaRectangulos: Lista donde se insertan las tarjetas.
+ * @returns {void}
+ */
+
+function mostrarResultadosEmocion(info, elementosDOM) {
+    const { infoInicial, resultadosEmocion, tituloEmocion, listaRectangulos } = elementosDOM;
+
+    infoInicial.style.display = "none";
+    resultadosEmocion.style.display = "block";
+    tituloEmocion.textContent = info.titulo;
+    listaRectangulos.innerHTML = "";
+
+    const fragmento = document.createDocumentFragment();
+    info.consejos.forEach((consejo) => {
+        fragmento.appendChild(crearTarjetaConsejo(consejo));
+    });
+
+    listaRectangulos.appendChild(fragmento);
+}
+
+/**
+ * Restablece la interfaz a su estado inicial y desactiva los botones seleccionados.
+ *
+ * @param {NodeListOf<HTMLButtonElement>} botones: Lista de botones de emociones.
+ * @param {HTMLElement} infoInicial: Contenedor de la vista inicial.
+ * @param {HTMLElement} resultadosEmocion: Contenedor de resultados a ocultar.
+ * @returns {void}
+ */
+
+function reiniciarVista(botones, infoInicial, resultadosEmocion) {
+    botones.forEach((boton) => boton.classList.remove("activo"));
+    resultadosEmocion.style.display = "none";
+    infoInicial.style.display = "block";
+}
+
+/**
+ * Inicializa los controladores de eventos una vez cargado el árbol DOM.
+ */
+
 document.addEventListener("DOMContentLoaded", () => {
     const botones = document.querySelectorAll(".btn-emocion");
     const infoInicial = document.getElementById("info-inicial");
@@ -369,43 +485,39 @@ document.addEventListener("DOMContentLoaded", () => {
     const listaRectangulos = document.getElementById("lista-rectangulos");
     const btnReset = document.getElementById("btn-reset");
 
-    if (!botones.length) return;
+    const elementosValidos =
+        botones.length > 0 &&
+        infoInicial &&
+        resultadosEmocion &&
+        tituloEmocion &&
+        listaRectangulos;
 
-    botones.forEach(boton => {
+    if (!elementosValidos) return;
+
+    const elementosDOM = {
+        infoInicial,
+        resultadosEmocion,
+        tituloEmocion,
+        listaRectangulos
+    };
+
+    botones.forEach((boton) => {
         boton.addEventListener("click", () => {
-            botones.forEach(b => b.classList.remove("activo"));
+            botones.forEach((btn) => btn.classList.remove("activo"));
             boton.classList.add("activo");
 
-            const clave = boton.getAttribute("data-emocion");
-            const info = datosEmociones[clave];
+            const clave = boton.dataset.emocion;
+            const info = DATOS_EMOCIONES[clave];
 
             if (info) {
-                infoInicial.style.display = "none";
-                resultadosEmocion.style.display = "block";
-                tituloEmocion.textContent = info.titulo;
-                listaRectangulos.innerHTML = "";
-
-                info.consejos.forEach(consejo => {
-                    const rectangulo = document.createElement("div");
-                    rectangulo.className = "rectangulo-consejo";
-                    rectangulo.innerHTML = `
-                        <div class="rectangulo-texto">
-                            <h3>${consejo.titulo}</h3>
-                            <p>${consejo.texto}</p>
-                        </div>
-                        <a href="${consejo.url}" target="_blank" rel="noopener noreferrer" class="link-saber-mas">Saber más →</a>
-                    `;
-                    listaRectangulos.appendChild(rectangulo);
-                });
+                mostrarResultadosEmocion(info, elementosDOM);
             }
         });
     });
 
     if (btnReset) {
         btnReset.addEventListener("click", () => {
-            botones.forEach(b => b.classList.remove("activo"));
-            resultadosEmocion.style.display = "none";
-            infoInicial.style.display = "block";
+            reiniciarVista(botones, infoInicial, resultadosEmocion);
         });
     }
 });

@@ -1,3 +1,15 @@
+/**
+ * @author David Lorenzo Vazquez
+ * @author Ozem Ezbai Juarez Perez
+ * @author Ailin Alejandra Hernandez Pacheco
+ * @author Alexander Pablo Sanches
+ */
+
+/* Convención [2. Indentación del codigo, 4. longitud de lineas y saltos  y 5. Guía de estilo]: 
+ sangría de 2 espacios,
+ atributos estructurdos verticalmentes
+ formato limpio */
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -97,6 +109,7 @@ body {
   vertical-align: middle;
 }
 
+/* Convención [4. Longitud de líneas]: propiedades separadas en líneas cortas */
 .btn-emocion {
   width: 100%;
   background-color: #ffffff;
@@ -520,6 +533,7 @@ body {
   font-size: 0.95rem;
 }
 
+/* Convención [2. Indentación y 4. Longitud de líneas]: reglas responsivas ordenadas */
 @media (max-width: 900px) {
   .hero-index,
   .grid-tres-columnas,

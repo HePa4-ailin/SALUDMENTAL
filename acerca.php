@@ -1,6 +1,36 @@
 <?php
+/**
+ * @author David Lorenzo Vazquez
+ * @author Ozem Ezbai Juarez Perez
+ * @author Ailin Alejandra Hernandez Pacheco
+ * @author Alexander Pablo Sanches
+ * 
+ * Vista "Acerca de" y formulario de registro voluntario para el estudio.
+ *
+ * Procesa el envío mediante método POST, valida los datos ingresados por el
+ * participante y almacena el registro en la tabla `registros_estudio` usando
+ * consultas preparadas de MySQLi.
+ *
+ * @package SaludMentalAdolescentes
+ * @author  Equipo de Desarrollo
+ * @version 1.1.0
+ */
+
+/** @var string Mensaje de retroalimentación mostrado al usuario tras enviar el formulario. */
+
 $mensajeRegistro = "";
+
+/** @var string Tipo de alerta visual ("exito" o "error"). */
+
 $tipoMensaje = "";
+
+// Valores conservados para repoblar el formulario si ocurre un error de validación
+$nombre = "";
+$gmail = "";
+$sexo = "";
+$edad = "";
+$grupo = "";
+$especialidad = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["enviar_registro"])) {
     $nombre = trim($_POST["nombre"] ?? "");
@@ -10,54 +40,78 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["enviar_registro"])) {
     $grupo = trim($_POST["grupo"] ?? "");
     $especialidad = trim($_POST["especialidad"] ?? "");
 
-    if ($nombre !== "" && $gmail !== "" && $sexo !== "" && $edad !== "" && $grupo !== "" && $especialidad !== "") {
+    $edadEntera = filter_var($edad, FILTER_VALIDATE_INT, [
+        "options" => ["min_range" => 10, "max_range" => 99]
+    ]);
+    $correoValido = filter_var($gmail, FILTER_VALIDATE_EMAIL) !== false;
+
+    $camposCompletos = (
+        $nombre !== "" &&
+        $correoValido &&
+        $sexo !== "" &&
+        $edadEntera !== false &&
+        $grupo !== "" &&
+        $especialidad !== ""
+    );
+
+    if ($camposCompletos) {
         require_once __DIR__ . "/conexion.php";
 
         try {
+            /** @var mysqli_stmt $stmt Sentencia preparada para insertar el registro. */
             $stmt = $conexion->prepare(
                 "INSERT INTO registros_estudio (nombre, gmail, sexo, edad, grupo, especialidad) VALUES (?, ?, ?, ?, ?, ?)"
             );
-            $edadEntera = (int) $edad;
             $stmt->bind_param("sssiss", $nombre, $gmail, $sexo, $edadEntera, $grupo, $especialidad);
             $stmt->execute();
             $stmt->close();
 
             $mensajeRegistro = "¡Gracias por participar! Tu registro voluntario se guardó en la base de datos.";
             $tipoMensaje = "exito";
+
+            // Limpia los campos tras un registro exitoso
+            $nombre = $gmail = $sexo = $edad = $grupo = $especialidad = "";
         } catch (mysqli_sql_exception $e) {
-            $mensajeRegistro = "No se pudo guardar el registro: " . $e->getMessage();
+            error_log("Error al guardar registro_estudio: " . $e->getMessage());
+            $mensajeRegistro = "No se pudo guardar el registro en este momento. Inténtalo de nuevo más tarde.";
             $tipoMensaje = "error";
         }
     } else {
-        $mensajeRegistro = "Por favor completa todos los campos del formulario si deseas registrarte.";
+        $mensajeRegistro = "Verifica que todos los campos estén completos, el correo sea válido y la edad esté entre 10 y 99 años.";
         $tipoMensaje = "error";
     }
 }
 ?>
 <!DOCTYPE html>
 <html lang="es">
+<!--
+  Página informativa sobre el proyecto, sus objetivos, autores y formulario
+  opcional de participación para el estudio estudiantil.
+-->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Acerca de - Salud Mental en Adolescentes</title>
-    <link rel="stylesheet" href="styles.css?v=7">
+    <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 
+    <!-- Barra de navegación principal -->
     <header class="navbar">
         <div class="logo-container">
-            <img src="logo.png" alt="Logo" class="logo">
+            <img src="logo.png" alt="Logo del programa Salud Mental en Adolescentes" class="logo">
         </div>
         <h1 class="site-title">Salud Mental en Adolescentes</h1>
-        <nav class="nav-links">
+        <nav class="nav-links" aria-label="Navegación principal">
             <a href="index.php">Inicio</a>
             <a href="buscador.php">Buscador</a>
-            <a href="acerca.php" class="active">Acerca de</a>
+            <a href="acerca.php" class="active" aria-current="page">Acerca de</a>
         </nav>
     </header>
 
     <main class="acerca-container">
 
+        <!-- Presentación general del programa -->
         <section class="card-box acerca-hero">
             <span class="etiqueta-destacada">Sobre el Proyecto</span>
             <h2>Acerca del Programa</h2>
@@ -70,6 +124,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["enviar_registro"])) {
             </div>
         </section>
 
+        <!-- Propósito y ejes principales -->
         <section class="card-box">
             <h2>Objetivo y Enfoque</h2>
             <div class="pilares-grid">
@@ -84,6 +139,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["enviar_registro"])) {
             </div>
         </section>
 
+        <!-- Créditos del equipo desarrollador -->
         <section class="card-box">
             <h2>Autores</h2>
             <ul class="lista-autores">
@@ -94,6 +150,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["enviar_registro"])) {
             </ul>
         </section>
 
+        <!-- Formulario voluntario de registro para el estudio -->
         <section class="card-box registro-box" id="registro">
             <span class="etiqueta-destacada">Participación Opcional</span>
             <h2>Registro para el Estudio de la Aplicación</h2>
@@ -102,8 +159,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["enviar_registro"])) {
             </p>
 
             <?php if ($mensajeRegistro !== ""): ?>
-                <div class="alerta-registro <?php echo $tipoMensaje === 'exito' ? 'alerta-exito' : 'alerta-error'; ?>">
-                    <?php echo htmlspecialchars($mensajeRegistro); ?>
+                <div class="alerta-registro <?php echo $tipoMensaje === 'exito' ? 'alerta-exito' : 'alerta-error'; ?>" role="alert">
+                    <?php echo htmlspecialchars($mensajeRegistro, ENT_QUOTES, "UTF-8"); ?>
                 </div>
             <?php endif; ?>
 
@@ -111,37 +168,74 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["enviar_registro"])) {
                 <div class="form-grid">
                     <div class="campo-form">
                         <label for="nombre">Nombre completo</label>
-                        <input type="text" id="nombre" name="nombre" placeholder="Ej. Ana López" required>
+                        <input
+                            type="text"
+                            id="nombre"
+                            name="nombre"
+                            value="<?php echo htmlspecialchars($nombre, ENT_QUOTES, "UTF-8"); ?>"
+                            placeholder="Ej. Ana López"
+                            required
+                        >
                     </div>
 
                     <div class="campo-form">
                         <label for="gmail">Correo Gmail</label>
-                        <input type="email" id="gmail" name="gmail" placeholder="ejemplo@gmail.com" required>
+                        <input
+                            type="email"
+                            id="gmail"
+                            name="gmail"
+                            value="<?php echo htmlspecialchars($gmail, ENT_QUOTES, "UTF-8"); ?>"
+                            placeholder="ejemplo@gmail.com"
+                            required
+                        >
                     </div>
 
                     <div class="campo-form">
                         <label for="sexo">Sexo</label>
                         <select id="sexo" name="sexo" required>
-                            <option value="">Selecciona una opción</option>
-                            <option value="Masculino">Masculino</option>
-                            <option value="Femenino">Femenino</option>
-                            <option value="Prefiero no decir">Prefiero no decir</option>
+                            <option value="" <?php echo $sexo === "" ? "selected" : ""; ?>>Selecciona una opción</option>
+                            <option value="Masculino" <?php echo $sexo === "Masculino" ? "selected" : ""; ?>>Masculino</option>
+                            <option value="Femenino" <?php echo $sexo === "Femenino" ? "selected" : ""; ?>>Femenino</option>
+                            <option value="Prefiero no decir" <?php echo $sexo === "Prefiero no decir" ? "selected" : ""; ?>>Prefiero no decir</option>
                         </select>
                     </div>
 
                     <div class="campo-form">
                         <label for="edad">Edad</label>
-                        <input type="number" id="edad" name="edad" min="10" max="99" placeholder="Ej. 17" required>
+                        <input
+                            type="number"
+                            id="edad"
+                            name="edad"
+                            min="10"
+                            max="99"
+                            value="<?php echo htmlspecialchars($edad, ENT_QUOTES, "UTF-8"); ?>"
+                            placeholder="Ej. 17"
+                            required
+                        >
                     </div>
 
                     <div class="campo-form">
                         <label for="grupo">Grupo</label>
-                        <input type="text" id="grupo" name="grupo" placeholder="Ej. 502" required>
+                        <input
+                            type="text"
+                            id="grupo"
+                            name="grupo"
+                            value="<?php echo htmlspecialchars($grupo, ENT_QUOTES, "UTF-8"); ?>"
+                            placeholder="Ej. 502"
+                            required
+                        >
                     </div>
 
                     <div class="campo-form">
                         <label for="especialidad">Especialidad</label>
-                        <input type="text" id="especialidad" name="especialidad" placeholder="Ej. Programación" required>
+                        <input
+                            type="text"
+                            id="especialidad"
+                            name="especialidad"
+                            value="<?php echo htmlspecialchars($especialidad, ENT_QUOTES, "UTF-8"); ?>"
+                            placeholder="Ej. Programación"
+                            required
+                        >
                     </div>
                 </div>
 
@@ -153,6 +247,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["enviar_registro"])) {
 
     </main>
 
+    <!-- Pie de página con líneas de ayuda y orientación estudiantil -->
     <footer class="footer-ayuda">
         <div class="footer-contenido">
             <div class="footer-col">

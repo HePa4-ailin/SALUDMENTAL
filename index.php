@@ -1,3 +1,21 @@
+<?php
+/**
+ * @author David Lorenzo Vazquez
+ * @author Ozem Ezbai Juarez Perez
+ * @author Ailin Alejandra Hernandez Pacheco
+ * @author Alexander Pablo Sanches
+ *
+ * @param string $seccion: Nombre de la sección actual.
+ * @return string Título: formateado de la sección.
+ */
+
+// Convención [1. Nombres significativos]: función descriptiva con parámetro tipado
+function obtenerTituloSeccion(string $seccion): string {
+    return trim($seccion);
+}
+
+?>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
