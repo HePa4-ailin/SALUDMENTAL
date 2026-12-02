@@ -59,8 +59,13 @@ CREATE TABLE IF NOT EXISTS registros_estudio (
 ## Comandos básicos de Git
 **Anotar estos comandos en la terminal CMD de la carpeta**
 ~~commits de github~~
+
 `git init`
+
 `git status`
+
 `git add .`
+
 `git commit -m` "Documentación y README del proyecto"
+
 `git push`
