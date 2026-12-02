@@ -18,6 +18,7 @@ function obtenerTituloSeccion(string $seccion): string {
 
 <!DOCTYPE html>
 <html lang="es">
+<!-- Convención [2. Indentación]: sangría consistente de 4 espacios por nivel -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

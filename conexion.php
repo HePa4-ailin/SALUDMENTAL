@@ -9,7 +9,7 @@ CONEXION.PHP
  * @param string $host: Servidor donde se aloja la base de datos.
  * @param string $usuario: Usuario de acceso a la base de datos.
  * @param string $password: Contraseña del usuario de la base de datos.
- * @param string $bd: Nombre de la base de datos a utilizar.
+ * @param string $baseDatos: Nombre de la base de datos a utilizar.
  * @return mysqli: Objeto de conexión activa configurado en utf8mb4.
  */
 
@@ -18,13 +18,13 @@ function conectarBaseDatos(
     string $host = "localhost",
     string $usuario = "root",
     string $password = "",
-    string $bd = "bdsaludmental"
+    string $baseDatos = "bdsaludmental"
 ): mysqli {
     // Convención [2. Indentación y 5. Guía de estilo]: sangria de dos espacios, estructura limpia con espacios y llaves alineadas
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
     try {
-        $conexion = new mysqli($host, $usuario, $password, $bd);
+        $conexion = new mysqli($host, $usuario, $password, $baseDatos);
         $conexion->set_charset("utf8mb4");
         return $conexion;
     } catch (mysqli_sql_exception $e) {

@@ -58,7 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["enviar_registro"])) {
         require_once __DIR__ . "/conexion.php";
 
         try {
-            /** @var mysqli_stmt $stmt Sentencia preparada para insertar el registro. */
+            /** @var mysqli_stmt $stmt: Sentencia preparada para insertar el registro. */
             $stmt = $conexion->prepare(
                 "INSERT INTO registros_estudio (nombre, gmail, sexo, edad, grupo, especialidad) VALUES (?, ?, ?, ?, ?, ?)"
             );
@@ -69,7 +69,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["enviar_registro"])) {
             $mensajeRegistro = "¡Gracias por participar! Tu registro voluntario se guardó en la base de datos.";
             $tipoMensaje = "exito";
 
-            // Limpia los campos tras un registro exitoso
+            // Limpia los campos tras un registro
             $nombre = $gmail = $sexo = $edad = $grupo = $especialidad = "";
         } catch (mysqli_sql_exception $e) {
             error_log("Error al guardar registro_estudio: " . $e->getMessage());

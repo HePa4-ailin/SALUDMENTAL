@@ -138,7 +138,7 @@
                     <p class="indicacion-click">👆 Haz clic en cualquier emoción de la tabla para ver rectángulos con consejos prácticos.</p>
                 </div>
 
-                <!-- Vista de resultados poblada por script.js al seleccionar una emoción -->
+                <!-- Vista de resultados por script.js al seleccionar una emoción -->
                 <div id="resultados-emocion" style="display: none;">
                     <div class="cabecera-resultados">
                         <h2 id="titulo-emocion">Consejos para tu emoción</h2>

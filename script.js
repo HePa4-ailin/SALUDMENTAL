@@ -400,7 +400,7 @@ const DATOS_EMOCIONES = {
  * Crea el elemento DOM correspondiente a una tarjeta de consejo individual.
  * Se utilizan nodos DOM nativos y `textContent` para prevenir inyección XSS.
  *
- * @param {Consejo} consejo - Objeto con los datos del consejo a renderizar.
+ * @param {Consejo} consejo: Objeto con los datos del consejo a renderizar.
  * @returns {HTMLDivElement} Contenedor HTML de la tarjeta de consejo.
  */
 
@@ -433,7 +433,7 @@ function crearTarjetaConsejo(consejo) {
 /**
  * Muestra en la interfaz los consejos asociados a la categoría seleccionada.
  *
- * @param {CategoriaEmocion} info: Datos de la emoción seleccionada.
+ * @param {CategoriaEmocion} info: Datos  y recomendaciones de la emoción seleccionada.
  * @param {Object} elementosDOM: Referencias a los contenedores de la interfaz.
  * @param {HTMLElement} elementosDOM.infoInicial: Pantalla de bienvenida.
  * @param {HTMLElement} elementosDOM.resultadosEmocion: Contenedor de resultados.
